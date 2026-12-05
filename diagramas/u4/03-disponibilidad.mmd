@@ -1,7 +1,14 @@
-flowchart LR
-  A["CloudFront"] --> G["API Gateway y Lambda administrados"]
-  G --> D["DynamoDB regional<br/>Datos replicados entre zonas"]
-  D --> S["Streams"]
-  S --> A1["Consumidor privado<br/>Subred zona A"]
-  S --> A2["Consumidor privado<br/>Subred zona B"]
-  A1 & A2 --> E["Endpoint DynamoDB"]
+flowchart TB
+  CF["CloudFront"] --> API["API Gateway y Lambda API"]
+  API --> A["DynamoDB Agenda<br/>Réplica regional entre zonas"]
+  A --> S["DynamoDB Streams"]
+  S --> M["Mapeo de eventos de Lambda"]
+  subgraph VPC["VPC en Ohio"]
+    L["Una función Lambda de auditoría"]
+    L -.- P1["Subred privada en zona A"]
+    L -.- P2["Subred privada en zona B"]
+    L --> E["Endpoint de DynamoDB"]
+  end
+  M --> L
+  E --> D["DynamoDB Auditoría"]
+  M -->|"Tras agotar reintentos"| F["S3 de lotes fallidos"]
