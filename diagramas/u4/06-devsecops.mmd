@@ -1,7 +1,9 @@
-flowchart LR
-  I["Cambios en código"] --> D["Escaneo de dependencias"]
-  I --> T["Verificación de políticas"]
-  D & T --> E["Release aprobado"]
-  E --> O["Token OIDC efímero"]
-  O --> A["Rol acotado a MediPoli"]
-  A --> L["Logs y métricas saneadas"]
+flowchart TB
+  C["Revisión de MediPoli"] --> G["GitHub Actions<br/>Auditoría, pruebas y Terraform"]
+  C --> B["AWS CodeBuild<br/>Repite los controles antes de publicar"]
+  G --> R["Resultado en el pull request"]
+  B --> Q{"¿Pasaron los controles?"}
+  Q -->|"Sí"| I["Rol de servicio acotado a dev"]
+  Q -->|"No"| F["Detener y registrar el fallo"]
+  I --> P["Publicar versiones y archivos"]
+  S["Parameter Store<br/>SecureString temporal"] -->|"Solo ensayo canario"| B
